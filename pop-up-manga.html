@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEKO BLADE — มังงะ 3D Pop-Up Interactive</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=Noto+Sans+Thai:wght@400;600;800;900&display=swap');
+
+    :root {
+      --bg-desk: #14161f;
+      --paper: #fcfbf7;
+      --ink: #111116;
+      --accent-red: #e11d48;
+      --accent-gold: #f59e0b;
+      --accent-cyan: #06b6d4;
+      --panel-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    body.color-mode {
+      --paper: #fffdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-desk);
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(225, 29, 72, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(6, 182, 212, 0.12), transparent 45%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 10px);
+      color: #f8fafc;
+      font-family: 'Noto Sans Thai', 'Chakra Petch', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* =========================================================================
+       TOP FLOATING TOOLBAR
+       ========================================================================= */
+    .toolbar {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(17, 20, 30, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 8px 16px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+      max-width: 95vw;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .toolbar-brand {
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fbbf24;
+      letter-spacing: 0.5px;
+      padding-right: 6px;
+      border-right: 1px solid rgba(255,255,255,0.18);
+    }
+
+    .tool-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.8rem;
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tool-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .tool-btn.active {
+      background: #fbbf24;
+      color: #111827;
+      border-color: #fbbf24;
+      font-weight: 800;
+    }
+
+    /* Progress Bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      width: 0%;
+      background: linear-gradient(90deg, #e11d48, #fbbf24, #06b6d4);
+      z-index: 120;
+      transition: width 0.08s linear;
+    }
+
+    /* Chapter Dots Nav */
+    .chapter-nav {
+      position: fixed;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .nav-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .nav-dot:hover,
+    .nav-dot.active {
+      background: #fbbf24;
+      border-color: #fff;
+      transform: scale(1.35);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
+    }
+
+    .nav-dot::after {
+      content: attr(data-label);
+      position: absolute;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .nav-dot:hover::after {
+      opacity: 1;
+    }
+
+    /* =========================================================================
+       HERO COVER & SCROLL INSTRUCTION
+       ========================================================================= */
+    .cover-section {
+      min-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 95px 20px 40px;
+      text-align: center;
+      position: relative;
+    }
+
+    .cover-book {
+      max-width: 780px;
+      width: 100%;
+      background: var(--paper);
+      color: var(--ink);
+      border: 5px solid var(--ink);
+      border-radius: 14px;
+      padding: 36px 28px 42px;
+      box-shadow: 12px 12px 0px #e11d48, 0 30px 70px rgba(0,0,0,0.65);
+      position: relative;
+      overflow: visible;
+      transform-style: preserve-3d;
+      perspective: 1200px;
+    }
+
+    .manga-badge {
+      display: inline-block;
+      background: var(--ink);
+      color: #fbbf24;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 4px 14px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      transform: rotate(-1.5deg);
+    }
+
+    .cover-title {
+      font-size: clamp(2.1rem, 5vw, 3.4rem);
+      font-weight: 900;
+      line-height: 1.12;
+      color: var(--ink);
+      text-shadow: 3px 3px 0px #fbbf24;
+      margin-bottom: 8px;
+    }
+
+    .cover-sub {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 22px;
+    }
+
+    .cover-art-wrap {
+      width: 240px;
+      height: 220px;
+      margin: 0 auto 18px;
+      position: relative;
+      animation: floatHero 3.2s ease-in-out infinite;
+    }
+
+    @keyframes floatHero {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(1.5deg); }
+    }
+
+    .scroll-cue {
+      margin-top: 26px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: #fbbf24;
+      font-weight: 700;
+      font-size: 0.95rem;
+      animation: bounceCue 1.6s infinite;
+    }
+
+    @keyframes bounceCue {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
+
+    /* =========================================================================
+       MANGA POP-UP CONTAINER & 3D STAGE ARCHITECTURE
+       ========================================================================= */
+    .manga-stream {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 20px 140px;
+      display: flex;
+      flex-direction: column;
+      gap: 110px;
+    }
+
+    .manga-spread {
+      perspective: 1500px;
+      position: relative;
+    }
+
+    /* Paper fold crease line across middle of spread */
+    .panel-card {
+      position: relative;
+      width: 100%;
+      min-height: 460px;
+      background: var(--paper);
+      border: 5px solid var(--ink);
+      box-shadow: 10px 10px 0px rgba(0, 0, 0, 0.85), var(--panel-shadow);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out;
+      overflow: visible; /* Essential so pop-up characters burst outside the frame! */
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px;
+    }
+
+    /* Dynamic Angled Manga Cuts */
+    .panel-card.cut-right {
+      clip-path: none;
+      border-radius: 4px 18px 4px 18px;
+    }
+
+    /* Halftone Screentone Overlay on Paper */
+    .screentone-bg {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(17, 17, 22, 0.14) 1.25px, transparent 1.25px);
+      background-size: 7px 7px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Horizontal Paper Fold Line */
+    .fold-crease {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 56%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(0,0,0,0.22), transparent);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Chapter Tag Top-Left */
+    .panel-caption {
+      position: relative;
+      z-index: 20;
+      align-self: flex-start;
+      background: var(--ink);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border: 2px solid var(--paper);
+      box-shadow: 4px 4px 0px rgba(0,0,0,0.35);
+      transform: translateZ(35px);
+    }
+
+    /* =========================================================================
+       3D POP-UP LAYERS (Triggered by .is-popped class on scroll!)
+       ========================================================================= */
+
+    /* Layer 1: Pop-Up Scenery / Background Architecture (Hinges up from crease) */
+    .popup-scenery {
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      bottom: 12%;
+      height: 74%;
+      z-index: 4;
+      transform-origin: bottom center;
+      transform: translateZ(10px) rotateX(68deg) scaleY(0.75);
+      opacity: 0.15;
+      transition:
+        transform 0.85s cubic-bezier(0.22, 1.35, 0.36, 1),
+        opacity 0.55s ease;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .manga-spread.is-popped .popup-scenery {
+      transform: translateZ(24px) rotateX(0deg) scaleY(1);
+      opacity: 1;
+    }
+
+    /* Layer 2: Speedlines / Dramatic Aura */
+    .popup-aura {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      opacity: 0;
+      transform: scale(0.7) translateZ(15px);
+      transition: all 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .manga-spread.is-popped .popup-aura {
+      opacity: 1;
+      transform: scale(1) translateZ(30px);
+    }
+
+    /* Layer 3: MAIN POP-UP CHARACTER (Springs up & out of the manga page!) */
+    .popup-character {
+      position: relative;
+      z-index: 12;
+      margin: auto;
+      width: min(340px, 78%);
+      transform-origin: bottom center;
+      transform: translateZ(0px) translateY(55px) rotateX(-65deg) scale(0.68);
+      opacity: 0;
+      filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.25));
+      transition:
+        transform 0.82s cubic-bezier(0.34, 1.62, 0.52, 1) 0.14s,
+        opacity 0.45s ease 0.12s,
+        filter 0.7s ease 0.14s;
+      pointer-events: none;
+    }
+
+    .manga-spread.is-popped .popup-character {
+      transform: translateZ(85px) translateY(-22px) rotateX(0deg) scale(1.08);
+      opacity: 1;
+      /* Deep cast shadow on the paper behind the character to sell the 3D pop-up! */
+      filter: drop-shadow(0 28px 18px rgba(0, 0, 0, 0.48));
+    }
+
+    /* Paper Cutout White Sticker Border Effect around Pop-Up Characters */
+    .cutout-svg {
+      overflow: visible;
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Layer 4: Floating Manga Speech Bubbles */
+    .popup-bubble {
+      position: relative;
+      z-index: 25;
+      max-width: 310px;
+      background: #ffffff;
+      color: #111116;
+      border: 3.5px solid #111116;
+      border-radius: 24px;
+      padding: 13px 18px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      line-height: 1.45;
+      box-shadow: 6px 8px 0px #111116, 0 18px 28px rgba(0,0,0,0.32);
+      transform: translateZ(10px) scale(0.5) translateY(25px);
+      opacity: 0;
+      transition:
+        transform 0.65s cubic-bezier(0.34, 1.65, 0.64, 1) 0.28s,
+        opacity 0.4s ease 0.28s;
+    }
+
+    .popup-bubble.right {
+      align-self: flex-end;
+    }
+
+    .popup-bubble.left {
+      align-self: flex-start;
+    }
+
+    .popup-bubble.shout {
+      background: #fef08a;
+      border-radius: 10px;
+      transform: translateZ(10px) scale(0.5) rotate(-3deg);
+      font-size: 1.04rem;
+    }
+
+    .manga-spread.is-popped .popup-bubble {
+      transform: translateZ(125px) scale(1) translateY(0px);
+      opacity: 1;
+    }
+
+    .manga-spread.is-popped .popup-bubble.shout {
+      transform: translateZ(135px) scale(1.03) rotate(-1.5deg);
+    }
+
+    /* Layer 5: Giant 3D Onomatopoeia Sound Effects (SFX) */
+    .popup-sfx {
+      position: absolute;
+      z-index: 22;
+      font-family: 'Chakra Petch', 'Noto Sans Thai', sans-serif;
+      font-weight: 900;
+      font-style: italic;
+      line-height: 1;
+      user-select: none;
+      pointer-events: none;
+      transform: translateZ(20px) scale(0.3) rotate(-18deg);
+      opacity: 0;
+      transition:
+        transform 0.6s cubic-bezier(0.34, 1.75, 0.64, 1) 0.22s,
+        opacity 0.35s ease 0.22s;
+    }
+
+    .manga-spread.is-popped .popup-sfx {
+      transform: translateZ(145px) scale(1) rotate(-8deg);
+      opacity: 1;
+    }
+
+    .sfx-text-main {
+      display: block;
+      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      color: #ffffff;
+      -webkit-text-stroke: 2.5px #111116;
+      text-shadow: 4px 5px 0px #111116, 0 12px 20px rgba(0,0,0,0.4);
+    }
+
+    .sfx-text-jp {
+      display: block;
+      font-size: 1rem;
+      color: #e11d48;
+      -webkit-text-stroke: 1px #111116;
+      letter-spacing: 2px;
+    }
+
+    /* =========================================================================
+       COLOR MODE VS CLASSIC B&W MANGA MODE
+       ========================================================================= */
+    body:not(.color-mode) .color-fill {
+      filter: grayscale(100%) contrast(128%);
+    }
+
+    body.color-mode .sfx-text-main {
+      color: #fbbf24;
+      -webkit-text-stroke: 2.5px #111116;
+      text-shadow: 4px 5px 0px #e11d48, 0 14px 22px rgba(0,0,0,0.45);
+    }
+
+    /* =========================================================================
+       INTERACTIVE CLIMAX BOSS FIGHT PANEL (SCENE 5)
+       ========================================================================= */
+    .clash-stage {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 14;
+      margin: 14px 0;
+      transform-style: preserve-3d;
+    }
+
+    .clash-fighter {
+      width: 46%;
+      transform: translateZ(0px) scale(0.7);
+      opacity: 0;
+      transition: all 0.75s cubic-bezier(0.34, 1.6, 0.64, 1) 0.18s;
+    }
+
+    .manga-spread.is-popped .clash-fighter.hero-side {
+      transform: translateZ(95px) translateX(8px) scale(1.06);
+      opacity: 1;
+      filter: drop-shadow(0 25px 15px rgba(0,0,0,0.45));
+    }
+
+    .manga-spread.is-popped .clash-fighter.boss-side {
+      transform: translateZ(85px) translateX(-8px) scale(1.05);
+      opacity: 1;
+      filter: drop-shadow(0 25px 15px rgba(0,0,0,0.45));
+    }
+
+    .boss-defeated .clash-fighter.boss-side {
+      transform: translateZ(40px) rotate(28deg) translateY(35px) scale(0.85) !important;
+      opacity: 0.45 !important;
+    }
+
+    .slash-btn {
+      position: relative;
+      z-index: 30;
+      align-self: center;
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      color: #fff;
+      border: 3.5px solid #111116;
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 5px 6px 0px #111116, 0 15px 30px rgba(225, 29, 72, 0.5);
+      transform: translateZ(150px);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .slash-btn:hover {
+      transform: translateZ(155px) scale(1.06);
+    }
+
+    .slash-btn:active {
+      transform: translateZ(140px) scale(0.96);
+    }
+
+    /* Manga Impact Flash Overlay */
+    .impact-flash {
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .impact-flash.active {
+      animation: mangaImpact 0.48s ease-out;
+    }
+
+    @keyframes mangaImpact {
+      0% { opacity: 0.95; background: #111116; }
+      25% { opacity: 0.95; background: #ffffff; }
+      50% { opacity: 0.7; background: #fbbf24; }
+      100% { opacity: 0; }
+    }
+
+    .shake-screen {
+      animation: screenShake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes screenShake {
+      10%, 90% { transform: translate3d(-4px, 2px, 0); }
+      20%, 80% { transform: translate3d(6px, -3px, 0); }
+      30%, 50%, 70% { transform: translate3d(-8px, 4px, 0); }
+      40%, 60% { transform: translate3d(8px, -2px, 0); }
+    }
+
+    /* Footer */
+    .manga-footer {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      padding-bottom: 50px;
+    }
+
+    @media (max-width: 640px) {
+      .panel-card {
+        min-height: 410px;
+        padding: 16px;
+      }
+      .chapter-nav {
+        display: none;
+      }
+      .clash-stage {
+        flex-direction: column;
+      }
+      .clash-fighter {
+        width: 72%;
+      }
+    }
+  </style>
+</head>
+<body class="color-mode">
+  <div class="scroll-progress" id="scroll-progress"></div>
+  <div class="impact-flash" id="impact-flash"></div>
+
+  <!-- Top Interactive Toolbar -->
+  <div class="toolbar">
+    <span class="toolbar-brand">📖 NEKO BLADE POP-UP</span>
+    <button class="tool-btn active" id="btn-color">🎨 โหมดสีเว็บตูน</button>
+    <button class="tool-btn" id="btn-bw">🖤 โหมดมังงะขาว-ดำ</button>
+    <button class="tool-btn active" id="btn-sfx">🔊 เสียงเอฟเฟกต์: เปิด</button>
+    <button class="tool-btn" id="btn-repop">✨ เด้งซ้ำทุกฉาก</button>
+  </div>
+
+  <!-- Right Side Quick-Jump Dots -->
+  <div class="chapter-nav" id="chapter-nav">
+    <div class="nav-dot active" data-target="cover" data-label="หน้าปก"></div>
+    <div class="nav-dot" data-target="scene-1" data-label="ตอนที่ 1: เงาบนหลังคา"></div>
+    <div class="nav-dot" data-target="scene-2" data-label="ตอนที่ 2: จอมมารปรากฏตัว"></div>
+    <div class="nav-dot" data-target="scene-3" data-label="ตอนที่ 3: พายุ 10,000 วัตต์"></div>
+    <div class="nav-dot" data-target="scene-4" data-label="ตอนที่ 4: เบิกเนตรเหมียว"></div>
+    <div class="nav-dot" data-target="scene-5" data-label="ตอนที่ 5: ศึกตัดสิน!"></div>
+    <div class="nav-dot" data-target="scene-6" data-label="ตอนที่ 6: บทสรุป"></div>
+  </div>
+
+  <!-- COVER PAGE -->
+  <header class="cover-section" id="cover">
+    <div class="cover-book" id="cover-book">
+      <div class="manga-badge">INTERACTIVE 3D POP-UP MANGA • เล่มพิเศษ</div>
+      <h1 class="cover-title">NEKO BLADE<br>เหมียวซามูไรพิฆาตฝุ่น</h1>
+      <p class="cover-sub">เลื่อนหน้าจอลงด้านล่างเพื่อเปิดหนังสือ Pop-Up — ตัวละครและเอฟเฟกต์จะเด้งทะลุกรอบออกมา!</p>
+
+      <div class="cover-art-wrap color-fill">
+        <!-- Cover Hero SVG -->
+        <svg viewBox="0 0 260 240" class="cutout-svg">
+          <defs>
+            <filter id="sticker-shadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000" flood-opacity="0.35"/>
+            </filter>
+          </defs>
+          <g filter="url(#sticker-shadow)">
+            <!-- White Sticker Outline -->
+            <circle cx="130" cy="122" r="95" fill="#fbbf24" stroke="#111116" stroke-width="6"/>
+            <!-- Bamboo Hat -->
+            <path d="M40 92 Q130 30 220 92 Q130 108 40 92 Z" fill="#d97706" stroke="#111116" stroke-width="5"/>
+            <path d="M62 84 Q130 42 198 84" fill="none" stroke="#fef08a" stroke-width="3"/>
+            <!-- Cat Ears -->
+            <polygon points="75,78 65,32 106,62" fill="#1e293b" stroke="#111116" stroke-width="5"/>
+            <polygon points="185,78 195,32 154,62" fill="#1e293b" stroke="#111116" stroke-width="5"/>
+            <!-- Cat Head -->
+            <ellipse cx="130" cy="112" rx="54" ry="46" fill="#1e293b" stroke="#111116" stroke-width="5"/>
+            <!-- White Muzzle Patch -->
+            <path d="M92 122 Q130 104 168 122 Q162 156 130 156 Q98 156 92 122 Z" fill="#ffffff" stroke="#111116" stroke-width="4"/>
+            <!-- Fierce Golden Eyes -->
+            <path d="M92 106 L118 114 L96 120 Z" fill="#facc15" stroke="#111116" stroke-width="3"/>
+            <path d="M168 106 L142 114 L164 120 Z" fill="#facc15" stroke="#111116" stroke-width="3"/>
+            <!-- Scar -->
+            <path d="M150 92 L164 126 M146 105 L166 101" stroke="#e11d48" stroke-width="4" stroke-linecap="round"/>
+            <!-- Pink Nose & Smirk -->
+            <polygon points="124,125 136,125 130,132" fill="#f472b6"/>
+            <path d="M116 140 Q130 148 146 136" fill="none" stroke="#111116" stroke-width="4" stroke-linecap="round"/>
+            <!-- Red Samurai Scarf -->
+            <path d="M74 150 Q130 172 186 150 L196 184 Q130 202 64 184 Z" fill="#e11d48" stroke="#111116" stroke-width="5"/>
+            <path d="M165 168 L225 198 L205 218 L152 185 Z" fill="#be123c" stroke="#111116" stroke-width="5"/>
+            <!-- Katana Hilt -->
+            <rect x="35" y="155" width="75" height="12" rx="4" transform="rotate(-24 35 155)" fill="#fbbf24" stroke="#111116" stroke-width="4"/>
+          </g>
+        </svg>
+      </div>
+
+      <div style="font-size: 0.88rem; color: #334155; font-weight: 600;">
+        💡 เคล็ดลับ: ขยับเมาส์ไปมาบนหน้ากระดาษเพื่อดูมิติ 3D รอบตัวละคร!
+      </div>
+    </div>
+
+    <div class="scroll-cue">
+      <span>เลื่อนลงเพื่อเปิดฉากแรก</span>
+      <span>▼ ▼ ▼</span>
+    </div>
+  </header>
+
+  <!-- MANGA STREAM -->
+  <main class="manga-stream" id="manga-stream">
+
+    <!-- =======================================================================
+         SCENE 1: NIGHT ROOFTOP PATROL
+         ======================================================================= -->
+    <section class="manga-spread" id="scene-1" data-sfx="shing">
+      <div class="panel-card">
+        <div class="screentone-bg"></div>
+        <div class="fold-crease"></div>
+
+        <div class="panel-caption">ตอนที่ 1 • เวลา 02:00 น. ณ หลังคากระเบื้อง</div>
+
+        <!-- Layer 1: Pop-Up Japanese Roof & Giant Moon -->
+        <div class="popup-scenery color-fill">
+          <svg viewBox="0 0 600 280" style="width:100%; height:100%; overflow:visible;">
+            <circle cx="460" cy="85" r="58" fill="#fef08a" stroke="#111116" stroke-width="5"/>
+            <!-- Traditional Roof Tiles -->
+            <polygon points="30,270 150,155 450,155 570,270" fill="#334155" stroke="#111116" stroke-width="6"/>
+            <line x1="150" y1="155" x2="450" y2="155" stroke="#fbbf24" stroke-width="8"/>
+            <path d="M120 190 L480 190 M90 225 L510 225" stroke="#1e293b" stroke-width="4"/>
+          </svg>
+        </div>
+
+        <!-- Layer 5: Floating SFX -->
+        <div class="popup-sfx" style="top: 64px; right: 26px;">
+          <span class="sfx-text-jp">キラーン!!</span>
+          <span class="sfx-text-main">วิ้งงง!!</span>
+        </div>
+
+        <!-- Layer 3: Pop-Up Samurai Cat Character -->
+        <div class="popup-character color-fill">
+          <svg viewBox="0 0 320 300" class="cutout-svg">
+            <!-- White Pop-up Cutout Backing -->
+            <path d="M75 270 L65 130 L55 55 L115 88 L205 88 L265 55 L255 130 L245 270 Z" fill="#ffffff" stroke="#ffffff" stroke-width="18" stroke-linejoin="round"/>
+            <!-- Flowing Scarf -->
+            <path d="M190 175 Q275 145 305 185 Q260 205 195 200 Z" fill="#e11d48" stroke="#111116" stroke-width="5"/>
+            <!-- Samurai Cat Body -->
+            <path d="M95 275 L105 175 L215 175 L225 275 Z" fill="#1e293b" stroke="#111116" stroke-width="5"/>
+            <!-- Scarf Collar -->
+            <rect x="98" y="162" width="124" height="24" rx="10" fill="#e11d48" stroke="#111116" stroke-width="5"/>
+            <!-- Head -->
+            <ellipse cx="160" cy="118" rx="64" ry="52" fill="#1e293b" stroke="#111116" stroke-width="5"/>
+            <!-- Ears -->
+            <polygon points="104,85 88,32 136,70" fill="#1e293b" stroke="#111116" stroke-width="5"/>
+            <polygon points="216,85 232,32 184,70" fill="#1e293b" stroke="#111116" stroke-width="5"/>
+            <!-- White Face Mark -->
+            <path d="M118 128 Q160 112 202 128 Q195 166 160 166 Q125 166 118 128 Z" fill="#ffffff" stroke="#111116" stroke-width="4"/>
+            <!-- Sharp Glowing Eyes -->
+            <polygon points="116,110 148,118 122,126" fill="#facc15" stroke="#111116" stroke-width="3"/>
+            <polygon points="204,110 172,118 198,126" fill="#facc15" stroke="#111116" stroke-width="3"/>
+            <!-- Eye Glint Star -->
+            <polygon points="196,114 202,100 206,114 220,118 206,122 202,136 196,122 182,118" fill="#ffffff" stroke="#111116" stroke-width="2"/>
+            <!-- Whiskers -->
+            <path d="M72 128 L108 132 M70 142 L108 140 M248 128 L212 132 M250 142 L212 140" stroke="#111116" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Katana on Back -->
+            <rect x="62" y="45" width="16" height="190" rx="5" transform="rotate(-32 62 45)" fill="#0f172a" stroke="#111116" stroke-width="4"/>
+            <rect x="52" y="38" width="36" height="10" rx="3" transform="rotate(-32 52 38)" fill="#fbbf24" stroke="#111116" stroke-width="3"/>
+          </svg>
+        </div>
+
+        <!-- Layer 4: Speech Bubble -->
+        <div class="popup-bubble right">
+          “คืนนี้มนุษย์หลับกันหมดแล้ว... กลิ่นปลาทูย่างในครัวมันเรียกหาข้าอยู่!”
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SCENE 2: THE VACUUM DEMON APPEARS
+         ======================================================================= -->
+    <section class="manga-spread" id="scene-2" data-sfx="boom">
+      <div class="panel-card">
+        <div class="screentone-bg"></div>
+        <div class="fold-crease"></div>
+
+        <div class="panel-caption">ตอนที่ 2 • ผู้พิทักษ์ความสะอาดแห่งความมืด</div>
+
+        <!-- Layer 1: Living Room Floor & Shadow Pop-Up -->
+        <div class="popup-scenery color-fill">
+          <svg viewBox="0 0 600 280" style="width:100%; height:100%; overflow:visible;">
+            <polygon points="20,275 110,160 490,160 580,275" fill="#fde68a" stroke="#111116" stroke-width="5"/>
+            <line x1="200" y1="160" x2="150" y2="275" stroke="#d97706" stroke-width="4"/>
+            <line x1="300" y1="160" x2="300" y2="275" stroke="#d97706" stroke-width="4"/>
+            <line x1="400" y1="160" x2="450" y2="275" stroke="#d97706" stroke-width="4"/>
+          </svg>
+        </div>
+
+        <!-- Layer 2: Menacing Dark Aura -->
+        <div class="popup-aura color-fill">
+          <svg viewBox="0 0 600 400" style="width:100%; height:100%;">
+            <circle cx="300" cy="210" r="165" fill="none" stroke="#e11d48" stroke-width="4" stroke-dasharray="14 10"/>
+            <circle cx="300" cy="210" r="130" fill="rgba(225, 29, 72, 0.12)"/>
+          </svg>
+        </div>
+
+        <!-- Layer 5: Menacing SFX -->
+        <div class="popup-sfx" style="top: 68px; left: 26px;">
+          <span class="sfx-text-jp">ゴゴゴゴ!!</span>
+          <span class="sfx-text-main">ครืนนน!!</span>
+        </div>
+
+        <!-- Layer 3: Lord Dyson (Demon Vacuum Boss) -->
+        <div class="popup-character color-fill">
+          <svg viewBox="0 0 340 310" class="cutout-svg">
+            <!-- White Cutout Backing -->
+            <circle cx="170" cy="175" r="105" fill="#ffffff" stroke="#ffffff" stroke-width="18"/>
+            <!-- Suction Hose Tentacles -->
+            <path d="M85 185 Q20 130 45 75 Q65 45 95 75" fill="none" stroke="#475569" stroke-width="22" stroke-linecap="round"/>
+            <path d="M85 185 Q20 130 45 75 Q65 45 95 75" fill="none" stroke="#111116" stroke-width="5" stroke-dasharray="8 8"/>
+            <path d="M255 185 Q320 130 295 75 Q275 45 245 75" fill="none" stroke="#475569" stroke-width="22" stroke-linecap="round"/>
+            <path d="M255 185 Q320 130 295 75 Q275 45 245 75" fill="none" stroke="#111116" stroke-width="5" stroke-dasharray="8 8"/>
+            <!-- Heavy Armored Vacuum Body -->
+            <rect x="85" y="105" width="170" height="155" rx="45" fill="#334155" stroke="#111116" stroke-width="6"/>
+            <!-- Giant Wheels -->
+            <circle cx="82" cy="235" r="34" fill="#0f172a" stroke="#111116" stroke-width="6"/>
+            <circle cx="82" cy="235" r="14" fill="#e11d48"/>
+            <circle cx="258" cy="235" r="34" fill="#0f172a" stroke="#111116" stroke-width="6"/>
+            <circle cx="258" cy="235" r="14" fill="#e11d48"/>
+            <!-- Glowing Red Cyclops Sensor Eye -->
+            <circle cx="170" cy="158" r="34" fill="#111116" stroke="#94a3b8" stroke-width="5"/>
+            <circle cx="170" cy="158" r="22" fill="#e11d48"/>
+            <circle cx="163" cy="151" r="7" fill="#ffffff"/>
+            <!-- Angry Mechanical Brow -->
+            <polygon points="122,126 170,144 218,126 212,114 170,130 128,114" fill="#fbbf24" stroke="#111116" stroke-width="4"/>
+            <!-- Suction Grille Mouth -->
+            <rect x="122" y="204" width="96" height="32" rx="8" fill="#090d16" stroke="#111116" stroke-width="4"/>
+            <path d="M138 204 V236 M154 204 V236 M170 204 V236 M186 204 V236 M202 204 V236" stroke="#e11d48" stroke-width="4"/>
+          </svg>
+        </div>
+
+        <div class="popup-bubble left shout">
+          “ตรวจพบสิ่งมีชีวิตขนฟูรุกล้ำพื้นที่... เปิดโหมดดูดฝุ่นทำลายล้าง 10,000 วัตต์!!”
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SCENE 3: HIGH-SPEED SUCTION VORTEX
+         ======================================================================= -->
+    <section class="manga-spread" id="scene-3" data-sfx="whoosh">
+      <div class="panel-card">
+        <div class="screentone-bg"></div>
+        <div class="fold-crease"></div>
+
+        <div class="panel-caption">ตอนที่ 3 • พายุไซโคลนดูดวิญญาณ</div>
+
+        <!-- Layer 2: Manga Speedlines Burst -->
+        <div class="popup-aura">
+          <svg viewBox="0 0 600 400" style="width:100%; height:100%;">
+            <g stroke="#111116" stroke-width="3">
+              <line x1="0" y1="0" x2="210" y2="150"/>
+              <line x1="120" y1="0" x2="245" y2="135"/>
+              <line x1="300" y1="0" x2="300" y2="120"/>
+              <line x1="480" y1="0" x2="355" y2="135"/>
+              <line x1="600" y1="0" x2="390" y2="150"/>
+              <line x1="0" y1="200" x2="180" y2="200"/>
+              <line x1="600" y1="200" x2="420" y2="200"/>
+              <line x1="0" y1="400" x2="210" y2="250"/>
+              <line x1="600" y1="400" x2="390" y2="250"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Layer 5: SFX -->
+        <div class="popup-sfx" style="top: 62px; right: 24px;">
+          <span class="sfx-text-jp">ギュオオオ!!</span>
+          <span class="sfx-text-main">ฟู่วววว!!</span>
+        </div>
+
+        <!-- Layer 3: Kuro Being Pulled Horizontally in Mid-Air! -->
+        <div class="popup-character color-fill">
+          <svg viewBox="0 0 360 260" class="cutout-svg">
+            <!-- Flying Yarn Ball & Fish Bone -->
+            <circle cx="48" cy="65" r="22" fill="#06b6d4" stroke="#111116" stroke-width="4"/>
+            <path d="M35 58 Q50 48 62 65 M38 72 Q52 60 60 76" stroke="#111116" stroke-width="3" fill="none"/>
+            <path d="M295 45 L335 65 M305 40 L300 60 M318 46 L313 66 M330 52 L325 72" stroke="#111116" stroke-width="4" stroke-linecap="round"/>
+
+            <!-- Stretched Flying Cat clinging to panel! -->
+            <g transform="rotate(-14 180 130)">
+              <!-- Long Stretched Scarf -->
+              <path d="M165 125 L345 110 L335 148 L165 145 Z" fill="#e11d48" stroke="#111116" stroke-width="5"/>
+              <!-- Body -->
+              <ellipse cx="145" cy="135" rx="58" ry="34" fill="#1e293b" stroke="#111116" stroke-width="5"/>
+              <!-- Flailing Back Legs -->
+              <path d="M195 122 L245 102" stroke="#1e293b" stroke-width="16" stroke-linecap="round"/>
+              <path d="M195 148 L248 162" stroke="#1e293b" stroke-width="16" stroke-linecap="round"/>
+              <!-- Head -->
+              <circle cx="92" cy="130" r="44" fill="#1e293b" stroke="#111116" stroke-width="5"/>
+              <polygon points="58,100 44,62 84,88" fill="#1e293b" stroke="#111116" stroke-width="5"/>
+              <polygon points="116,96 132,58 138,98" fill="#1e293b" stroke="#111116" stroke-width="5"/>
+              <!-- Shocked Anime Eyes (> <) -->
+              <path d="M66 118 L82 126 L66 134" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
+              <path d="M116 118 L100 126 L116 134" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
+              <!-- Screaming Mouth -->
+              <ellipse cx="91" cy="148" rx="14" ry="12" fill="#f43f5e" stroke="#111116" stroke-width="4"/>
+              <!-- Front Paws Gripping Air -->
+              <path d="M55 145 L22 158" stroke="#ffffff" stroke-width="15" stroke-linecap="round"/>
+              <path d="M55 145 L22 158" stroke="#111116" stroke-width="4" stroke-linecap="round" fill="none"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="popup-bubble right shout">
+          “อ๊ากกก! แรงดูดบ้าอะไรเนี่ย ขนข้าปลิวหมดแล้ว เมี๊ยววว!!”
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SCENE 4: AWAKENING THE CATNIP KATANA
+         ======================================================================= -->
+    <section class="manga-spread" id="scene-4" data-sfx="shing">
+      <div class="panel-card" style="background: #18181b; color: #fff;">
+        <div class="fold-crease" style="background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);"></div>
+
+        <div class="panel-caption" style="background: #e11d48; border-color: #fbbf24;">ตอนที่ 4 • ปลุกสัญชาตญาณนักล่า</div>
+
+        <!-- Layer 2: Golden Lightning Aura -->
+        <div class="popup-aura color-fill">
+          <svg viewBox="0 0 600 400" style="width:100%; height:100%;">
+            <polygon points="300,20 340,145 485,110 375,205 510,295 355,265 310,385 265,265 110,295 245,205 135,110 280,145" fill="rgba(251, 191, 36, 0.22)" stroke="#fbbf24" stroke-width="4"/>
+          </svg>
+        </div>
+
+        <!-- Layer 5: Dramatic Awakening SFX -->
+        <div class="popup-sfx" style="top: 62px; left: 26px;">
+          <span class="sfx-text-jp">カッ!! 覚醒</span>
+          <span class="sfx-text-main">เบิกเนตร!!</span>
+        </div>
+
+        <!-- Layer 3: Close-up Fierce Samurai Cat Unsheathing Glowing Blade -->
+        <div class="popup-character color-fill">
+          <svg viewBox="0 0 340 300" class="cutout-svg">
+            <!-- Glowing Green/Gold Catnip Energy Blade -->
+            <polygon points="35,255 285,35 315,52 65,275" fill="#34d399" stroke="#ffffff" stroke-width="5"/>
+            <line x1="50" y1="265" x2="298" y2="44" stroke="#ffffff" stroke-width="4"/>
+            <!-- Lightning Sparks -->
+            <polyline points="140,120 165,95 155,130 185,105" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
+            <polyline points="210,175 235,150 225,185 255,160" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
+            <!-- Intense Close-up Cat Face -->
+            <ellipse cx="175" cy="165" rx="76" ry="64" fill="#0f172a" stroke="#ffffff" stroke-width="5"/>
+            <polygon points="108,125 88,65 148,105" fill="#0f172a" stroke="#ffffff" stroke-width="5"/>
+            <polygon points="242,125 262,65 202,105" fill="#0f172a" stroke="#ffffff" stroke-width="5"/>
+            <!-- Glowing Slit Predator Eyes -->
+            <ellipse cx="142" cy="158" rx="22" ry="15" fill="#facc15" stroke="#111116" stroke-width="3"/>
+            <ellipse cx="142" cy="158" rx="4" ry="13" fill="#111116"/>
+            <ellipse cx="208" cy="158" rx="22" ry="15" fill="#facc15" stroke="#111116" stroke-width="3"/>
+            <ellipse cx="208" cy="158" rx="4" ry="13" fill="#111116"/>
+            <!-- Determined Grin -->
+            <path d="M148 196 Q175 184 202 196 Q175 215 148 196 Z" fill="#ffffff" stroke="#111116" stroke-width="3"/>
+          </svg>
+        </div>
+
+        <div class="popup-bubble left shout">
+          “ดาบตำแยแมวพิฆาต... จงตื่นขึ้น! ข้าจะไม่ยอมเสียปลาทูให้แกเด็ดขาด!!”
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SCENE 5: INTERACTIVE CLIMAX BOSS BATTLE
+         ======================================================================= -->
+    <section class="manga-spread" id="scene-5" data-sfx="boom">
+      <div class="panel-card" id="boss-panel">
+        <div class="screentone-bg"></div>
+        <div class="fold-crease"></div>
+
+        <div class="panel-caption" style="background: #fbbf24; color: #111116; border-color: #111116;">
+          ตอนที่ 5 • ฉากไคลแมกซ์: หนึ่งดาบสะบั้นฝุ่น!
+        </div>
+
+        <div class="popup-sfx" id="boss-sfx" style="top: 58px; right: 24px;">
+          <span class="sfx-text-jp">一閃!!</span>
+          <span class="sfx-text-main">ฉัวะะะ!!</span>
+        </div>
+
+        <!-- Dual Pop-Up Fighters Clash Stage -->
+        <div class="clash-stage color-fill">
+          <!-- Hero Side -->
+          <div class="clash-fighter hero-side">
+            <svg viewBox="0 0 240 220" class="cutout-svg">
+              <circle cx="115" cy="115" r="78" fill="#fef08a" stroke="#111116" stroke-width="5"/>
+              <!-- Mid-air Slash Pose -->
+              <path d="M25 185 L215 35" stroke="#06b6d4" stroke-width="18" stroke-linecap="round"/>
+              <path d="M25 185 L215 35" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="112" cy="112" r="46" fill="#1e293b" stroke="#111116" stroke-width="5"/>
+              <polygon points="75,82 65,42 102,70" fill="#1e293b" stroke="#111116" stroke-width="4"/>
+              <polygon points="148,82 158,42 122,70" fill="#1e293b" stroke="#111116" stroke-width="4"/>
+              <polygon points="82,106 108,114 86,120" fill="#facc15"/>
+              <polygon points="142,106 116,114 138,120" fill="#facc15"/>
+              <path d="M72 150 L152 150 L165 182 L58 182 Z" fill="#e11d48" stroke="#111116" stroke-width="4"/>
+            </svg>
+          </div>
+
+          <!-- Boss Side -->
+          <div class="clash-fighter boss-side">
+            <svg viewBox="0 0 240 220" class="cutout-svg">
+              <rect x="45" y="45" width="150" height="145" rx="35" fill="#334155" stroke="#111116" stroke-width="5"/>
+              <circle cx="120" cy="105" r="28" fill="#e11d48" stroke="#111116" stroke-width="4"/>
+              <!-- Crack / Slash Mark across Boss -->
+              <path d="M35 175 L205 45" stroke="#fbbf24" stroke-width="8" stroke-dasharray="12 6"/>
+              <rect x="75" y="148" width="90" height="24" rx="6" fill="#090d16"/>
+            </svg>
+          </div>
+        </div>
+
+        <button class="slash-btn" id="btn-slash">⚡ กดปล่อยท่าไม้ตายเหมียวสายฟ้า!</button>
+
+        <div class="popup-bubble right" id="boss-dialogue">
+          “จบกันแค่นี้แหละ จอมมารเครื่องดูดฝุ่น!!”
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SCENE 6: PEACEFUL CAT LOAF ENDING
+         ======================================================================= -->
+    <section class="manga-spread" id="scene-6" data-sfx="meow">
+      <div class="panel-card">
+        <div class="screentone-bg"></div>
+        <div class="fold-crease"></div>
+
+        <div class="panel-caption">ตอนจบ • รุ่งเช้าอันแสนสงบสุข</div>
+
+        <!-- Layer 1: Warm Sunlit Tatami & Shoji Screen -->
+        <div class="popup-scenery color-fill">
+          <svg viewBox="0 0 600 280" style="width:100%; height:100%; overflow:visible;">
+            <circle cx="135" cy="80" r="52" fill="#fed7aa" stroke="#fb923c" stroke-width="4"/>
+            <polygon points="30,275 110,170 490,170 570,275" fill="#bbf7d0" stroke="#111116" stroke-width="5"/>
+            <line x1="110" y1="170" x2="490" y2="170" stroke="#15803d" stroke-width="8"/>
+          </svg>
+        </div>
+
+        <!-- Layer 5: Gentle Purr SFX -->
+        <div class="popup-sfx" style="top: 66px; right: 28px;">
+          <span class="sfx-text-jp">スヤァ... ゴロゴロ</span>
+          <span class="sfx-text-main">คร่อก... ฟี้~</span>
+        </div>
+
+        <!-- Layer 3: Cozy Cat Loaf + Grilled Mackerel Plate -->
+        <div class="popup-character color-fill">
+          <svg viewBox="0 0 340 270" class="cutout-svg">
+            <!-- White Sticker Outline -->
+            <ellipse cx="170" cy="175" rx="115" ry="68" fill="#ffffff" stroke="#ffffff" stroke-width="16"/>
+            <!-- Cat Loaf Body -->
+            <path d="M72 215 Q70 125 165 125 Q265 125 268 215 Z" fill="#1e293b" stroke="#111116" stroke-width="5"/>
+            <!-- White Loaf Patch -->
+            <ellipse cx="195" cy="178" rx="45" ry="30" fill="#ffffff"/>
+            <!-- Sleepy Head -->
+            <circle cx="112" cy="142" r="46" fill="#1e293b" stroke="#111116" stroke-width="5"/>
+            <polygon points="76,112 66,74 102,98" fill="#1e293b" stroke="#111116" stroke-width="5"/>
+            <polygon points="144,110 156,72 122,98" fill="#1e293b" stroke="#111116" stroke-width="5"/>
+            <!-- Happy Closed Eyes (U U) -->
+            <path d="M84 140 Q94 150 104 140" fill="none" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M120 140 Q130 150 140 140" fill="none" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"/>
+            <!-- Pink Blush & Happy Mouth -->
+            <ellipse cx="82" cy="152" rx="8" ry="5" fill="#f472b6" opacity="0.75"/>
+            <ellipse cx="142" cy="152" rx="8" ry="5" fill="#f472b6" opacity="0.75"/>
+            <path d="M104 156 Q112 163 120 156" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Plate with Grilled Fish Skeleton -->
+            <ellipse cx="245" cy="232" rx="58" ry="16" fill="#f8fafc" stroke="#111116" stroke-width="4"/>
+            <path d="M212 230 L275 230 M225 223 L225 237 M240 222 L240 238 M255 223 L255 237" stroke="#d97706" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="popup-bubble left">
+          “อร่อยสุดๆ ไปเลยเมี๊ยว... ไว้คืนพรุ่งนี้ค่อยออกไปผจญภัยใหม่นะเจ้ามนุษย์!”
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="manga-footer">
+    📖 <strong>NEKO BLADE 3D Pop-Up Manga</strong> — สร้างสรรค์ด้วย HTML5, CSS 3D Transforms &amp; Web Audio API
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. WEB AUDIO API — MANGA POP-UP SOUND EFFECTS
+    // =========================================================================
+    class MangaSoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playPop(type = 'shing') {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+
+        // Soft tactile paper-fold pop sound
+        const popOsc = this.ctx.createOscillator();
+        const popGain = this.ctx.createGain();
+        popOsc.type = 'sine';
+        popOsc.frequency.setValueAtTime(160, now);
+        popOsc.frequency.exponentialRampToValueAtTime(520, now + 0.09);
+        popGain.gain.setValueAtTime(0.001, now);
+        popGain.gain.linearRampToValueAtTime(0.14, now + 0.02);
+        popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        popOsc.connect(popGain);
+        popGain.connect(this.ctx.destination);
+        popOsc.start(now);
+        popOsc.stop(now + 0.13);
+
+        if (type === 'shing') {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1200, now + 0.04);
+          osc.frequency.exponentialRampToValueAtTime(2400, now + 0.28);
+          g.gain.setValueAtTime(0.001, now + 0.04);
+          g.gain.linearRampToValueAtTime(0.09, now + 0.07);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(now + 0.04);
+          osc.stop(now + 0.33);
+        } else if (type === 'boom') {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(130, now + 0.03);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.38);
+          g.gain.setValueAtTime(0.16, now + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(now + 0.03);
+          osc.stop(now + 0.41);
+        } else if (type === 'meow') {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(480, now + 0.05);
+          osc.frequency.exponentialRampToValueAtTime(720, now + 0.18);
+          osc.frequency.exponentialRampToValueAtTime(410, now + 0.45);
+          g.gain.setValueAtTime(0.001, now + 0.05);
+          g.gain.linearRampToValueAtTime(0.13, now + 0.1);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(now + 0.05);
+          osc.stop(now + 0.49);
+        }
+      }
+    }
+
+    const sfx = new MangaSoundEngine();
+
+    // =========================================================================
+    // 2. SCROLL-DRIVEN POP-UP OBSERVER
+    // =========================================================================
+    const spreads = document.querySelectorAll('.manga-spread');
+    const navDots = document.querySelectorAll('.nav-dot');
+
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const wasPopped = entry.target.classList.contains('is-popped');
+            entry.target.classList.add('is-popped');
+
+            if (!wasPopped) {
+              const soundType = entry.target.dataset.sfx || 'shing';
+              sfx.playPop(soundType);
+            }
+
+            // Update active dot
+            const id = entry.target.id;
+            navDots.forEach(dot => {
+              dot.classList.toggle('active', dot.dataset.target === id);
+            });
+          } else {
+            // Reset pop-up state when scrolled far away so it pops again on re-entry!
+            const rect = entry.boundingClientRect;
+            if (rect.top > window.innerHeight * 0.95 || rect.bottom < -120) {
+              entry.target.classList.remove('is-popped');
+            }
+          }
+        });
+      },
+      {
+        threshold: 0.28
+      }
+    );
+
+    spreads.forEach(spread => observer.observe(spread));
+
+    // =========================================================================
+    // 3. 3D MOUSE PARALLAX TILT ON EACH POP-UP SPREAD
+    // =========================================================================
+    spreads.forEach(spread => {
+      const card = spread.querySelector('.panel-card');
+      spread.addEventListener('mousemove', e => {
+        const rect = spread.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        const rotateY = x * 12;
+        const rotateX = -y * 10;
+        card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+      });
+
+      spread.addEventListener('mouseleave', () => {
+        card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      });
+    });
+
+    // Cover book 3D tilt
+    const coverBook = document.getElementById('cover-book');
+    coverBook.addEventListener('mousemove', e => {
+      const rect = coverBook.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      coverBook.style.transform = `rotateX(${-y * 8}deg) rotateY(${x * 10}deg)`;
+    });
+    coverBook.addEventListener('mouseleave', () => {
+      coverBook.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    });
+
+    // =========================================================================
+    // 4. SCROLL PROGRESS BAR & CHAPTER DOT NAVIGATION
+    // =========================================================================
+    const progressBar = document.getElementById('scroll-progress');
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      progressBar.style.width = `${pct}%`;
+
+      if (scrollTop < 250) {
+        navDots.forEach(dot => {
+          dot.classList.toggle('active', dot.dataset.target === 'cover');
+        });
+      }
+    });
+
+    navDots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        const target = document.getElementById(dot.dataset.target);
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    // =========================================================================
+    // 5. TOOLBAR CONTROLS (COLOR VS B&W MANGA, SFX, RE-POP)
+    // =========================================================================
+    const btnColor = document.getElementById('btn-color');
+    const btnBw = document.getElementById('btn-bw');
+    const btnSfx = document.getElementById('btn-sfx');
+    const btnRepop = document.getElementById('btn-repop');
+
+    btnColor.addEventListener('click', () => {
+      document.body.classList.add('color-mode');
+      btnColor.classList.add('active');
+      btnBw.classList.remove('active');
+    });
+
+    btnBw.addEventListener('click', () => {
+      document.body.classList.remove('color-mode');
+      btnBw.classList.add('active');
+      btnColor.classList.remove('active');
+    });
+
+    btnSfx.addEventListener('click', () => {
+      sfx.enabled = !sfx.enabled;
+      btnSfx.classList.toggle('active', sfx.enabled);
+      btnSfx.textContent = sfx.enabled ? '🔊 เสียงเอฟเฟกต์: เปิด' : '🔇 เสียงเอฟเฟกต์: ปิด';
+      if (sfx.enabled) sfx.playPop('shing');
+    });
+
+    btnRepop.addEventListener('click', () => {
+      spreads.forEach(s => s.classList.remove('is-popped'));
+      setTimeout(() => {
+        spreads.forEach(s => {
+          const rect = s.getBoundingClientRect();
+          if (rect.top < window.innerHeight && rect.bottom > 0) {
+            s.classList.add('is-popped');
+          }
+        });
+        sfx.playPop('shing');
+      }, 180);
+    });
+
+    // =========================================================================
+    // 6. INTERACTIVE CLIMAX BOSS SLASH FINISHER
+    // =========================================================================
+    const btnSlash = document.getElementById('btn-slash');
+    const bossPanel = document.getElementById('boss-panel');
+    const bossDialogue = document.getElementById('boss-dialogue');
+    const impactFlash = document.getElementById('impact-flash');
+    let slashed = false;
+
+    btnSlash.addEventListener('click', () => {
+      sfx.playPop('boom');
+      setTimeout(() => sfx.playPop('shing'), 90);
+
+      // Trigger Manga Impact Frame & Screen Shake
+      impactFlash.classList.remove('active');
+      void impactFlash.offsetWidth;
+      impactFlash.classList.add('active');
+
+      document.body.classList.remove('shake-screen');
+      void document.body.offsetWidth;
+      document.body.classList.add('shake-screen');
+
+      slashed = !slashed;
+      if (slashed) {
+        bossPanel.classList.add('boss-defeated');
+        btnSlash.textContent = '🐟 สำเร็จ! ปราบจอมมารเรียบร้อย (กดฟันอีกรอบ)';
+        bossDialogue.textContent = '“เพลงดาบเหมียวสายฟ้า... สะบั้นสิ้น!! ถึงเวลาฉลองปลาทูย่างแล้ว!”';
+      } else {
+        bossPanel.classList.remove('boss-defeated');
+        btnSlash.textContent = '⚡ กดปล่อยท่าไม้ตายเหมียวสายฟ้า!';
+        bossDialogue.textContent = '“จบกันแค่นี้แหละ จอมมารเครื่องดูดฝุ่น!!”';
+      }
+    });
+  </script>
+</body>
+</html>
